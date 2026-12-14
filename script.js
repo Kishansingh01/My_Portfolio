@@ -21,15 +21,17 @@ const selectItems = document.querySelectorAll("[data-select-item]");
 const selectValue = document.querySelector("[data-selecct-value]");
 const filterBtn = document.querySelectorAll("[data-filter-btn]");
 
-select.addEventListener("click", function () { elementToggleFunc(this); });
+if (select) {
+  select.addEventListener("click", function () { elementToggleFunc(this); });
+}
 
 // add event in all select items
 for (let i = 0; i < selectItems.length; i++) {
   selectItems[i].addEventListener("click", function () {
 
     let selectedValue = this.innerText.toLowerCase();
-    selectValue.innerText = this.innerText;
-    elementToggleFunc(select);
+    if (selectValue) selectValue.innerText = this.innerText;
+    if (select) elementToggleFunc(select);
     filterFunc(selectedValue);
 
   });
@@ -78,18 +80,45 @@ for (let i = 0; i < filterBtn.length; i++) {
 const form = document.querySelector("[data-form]");
 const formInputs = document.querySelectorAll("[data-form-input]");
 const formBtn = document.querySelector("[data-form-btn]");
+const formStatus = document.querySelector("[data-form-status]");
 
 // add event to all form input field
 for (let i = 0; i < formInputs.length; i++) {
   formInputs[i].addEventListener("input", function () {
 
     // check form validation
-    if (form.checkValidity()) {
+    if (form && form.checkValidity()) {
       formBtn.removeAttribute("disabled");
-    } else {
+    } else if (formBtn) {
       formBtn.setAttribute("disabled", "");
     }
 
+  });
+}
+
+if (form) {
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const firstName = form.elements["firstname"]?.value.trim() || "";
+    const lastName = form.elements["lastname"]?.value.trim() || "";
+    const mobile = form.elements["mobile"]?.value.trim() || "";
+    const email = form.elements["email"]?.value.trim() || "";
+    const message = form.elements["message"]?.value.trim() || "";
+
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${firstName} ${lastName}`.trim());
+    const body = encodeURIComponent(
+      `Name: ${firstName} ${lastName}\nEmail: ${email}\nMobile: ${mobile}\n\nMessage:\n${message}`
+    );
+
+    window.location.href = `mailto:kishansingh9006866@gmail.com?subject=${subject}&body=${body}`;
+
+    if (formStatus) {
+      formStatus.textContent = "Opening your email client to send the message...";
+    }
+
+    form.reset();
+    if (formBtn) formBtn.setAttribute("disabled", "");
   });
 }
 
